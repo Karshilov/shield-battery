@@ -471,4 +471,13 @@ body.wide {
   .entry {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* Long award names: their own line rather than a broken one. */
+  .award-sep {
+    display: none;
+  }
+
+  .award {
+    display: block;
+  }
 }

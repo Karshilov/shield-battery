@@ -19,7 +19,7 @@ const venueLine = (p: Publication) => [p.venue, p.kind && kindLabel[p.kind]].fil
         <div>
           <p class="pub-title">{p.url ? <a href={p.url}>{p.title}</a> : p.title}</p>
           <p class="pub-authors">{p.authors.map((a, i) => <>{i > 0 && ', '}{isSelf(a) ? <span class="me">{a}</span> : a}</>)}{p.etAl && ', et al.'}</p>
-          <p class="pub-venue">{venueLine(p)}{p.award && <> · <span class="award">★ {p.award}</span></>}</p>
+          <p class="pub-venue">{venueLine(p)}{p.award && <><span class="award-sep"> · </span><span class="award">★ {p.award}</span></>}</p>
         </div>
       </li>
     ))

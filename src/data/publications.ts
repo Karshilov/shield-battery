@@ -34,6 +34,8 @@ export const publications: Publication[] = [
     title: '3D Gaussian Splatting for Scientific Particle Data Compression and Rendering',
     authors: ['Bo Jiang', 'Youyuan Liu', 'Taolue Yang', 'Sheng Di', 'Sian Jin'],
     venue: 'SC 2026',
+    award: 'Best Reproducibility Advancement Award',
+    selected: true,
   },
   {
     tag: "VLDB'26",
