@@ -1,0 +1,36 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/paper.css';
+import '../styles/variables.css';
+import '../styles/common-style.css';
+import '../styles/components-style.css';
+import '../styles/layout.css';
+
+interface Props {
+  title: string;
+  /** `inline` (default) renders the footer after the content; `fixed` pins it to the bottom; `none` omits it. */
+  footer?: 'inline' | 'fixed' | 'none';
+  /** Wrap the page in its own scroll container (the old layout did this on every page except posts). */
+  scroll?: boolean;
+}
+
+const { title, footer = 'inline', scroll = true } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <link rel="icon" href="/assets/favicon.ico" />
+  </head>
+  <body>
+    <div class:list={['page-root', { scroll }]}>
+      <Header />
+      <slot />
+      {footer !== 'none' && <Footer fixed={footer === 'fixed'} />}
+    </div>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getSortedPosts } from '../lib/posts';
+import { site } from '../site.config.mjs';
+
+const posts = await getSortedPosts();
+---
+
+<Base title={`${site.firstName}'s Blog`} footer="none">
+  <div class="list-page">
+    <div>
+      <PostList posts={posts} page={1} />
+    </div>
+  </div>
+</Base>

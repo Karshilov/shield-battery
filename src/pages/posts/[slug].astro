@@ -1,0 +1,53 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatPublishTime, getSortedPosts } from '../../lib/posts';
+import 'katex/dist/katex.min.css';
+import '../../styles/highlight.css';
+
+export const getStaticPaths = (async () => {
+  const posts = await getSortedPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<Base title={post.data.title} scroll={false}>
+  <div class="content-page">
+    {
+      headings.length > 0 && (
+        <div class="toc-column">
+          <ul class="toc">
+            {headings.map((h) => (
+              <li class="toc-item" style={`padding-left: ${12 * h.depth}px;`}>
+                <a href={`#${h.slug}`} style="color: var(--text-color);">
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+    <div class="flex-g-1 page-container">
+      <div><span class="post-title">{post.data.title}</span></div>
+      <div class="flex" style="margin-top: 20px;">
+        {
+          post.data.tags.map((tag) => (
+            <div class="tag-item">
+              <a href={`/tags/${tag}`}>#{tag}</a>
+            </div>
+          ))
+        }
+      </div>
+      <p class="post-date">Published {formatPublishTime(post.data.date)}</p>
+      <div class="md-container">
+        <Content />
+      </div>
+    </div>
+    <div class="post-spacer"></div>
+  </div>
+</Base>

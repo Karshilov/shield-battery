@@ -6,28 +6,28 @@
 	font-family: 'Computer Modern';
 	font-style: normal;
 	font-weight: normal;
-	src: url('./paper/cmunrm.ttf');
+	src: url('/assets/paper/cmunrm.ttf');
 }
 
 @font-face {
 	font-family: 'Computer Modern';
 	font-style: italic;
 	font-weight: normal;
-	src: url('./paper/cmunti.ttf');
+	src: url('/assets/paper/cmunti.ttf');
 }
 
 @font-face {
 	font-family: 'Computer Modern';
 	font-style: normal;
 	font-weight: bold;
-	src: url('./paper/cmunbx.ttf');
+	src: url('/assets/paper/cmunbx.ttf');
 }
 
 @font-face {
 	font-family: 'Computer Modern';
 	font-style: italic;
 	font-weight: bold;
-	src: url('./paper/cmunbi.ttf');
+	src: url('/assets/paper/cmunbi.ttf');
 }
 
 .md-container * {

@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getSortedPosts } from '../../lib/posts';
+import { POSTS_PER_PAGE } from '../../site.config.mjs';
+
+export const getStaticPaths = (async () => {
+  const posts = await getSortedPosts();
+  const pageCount = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE));
+  return Array.from({ length: pageCount }, (_, i) => ({
+    params: { id: String(i + 1) },
+    props: { posts, page: i + 1 },
+  }));
+}) satisfies GetStaticPaths;
+
+const { posts, page } = Astro.props;
+---
+
+<Base title={`Page ${page}`} footer="none">
+  <div class="list-page">
+    <div>
+      <PostList posts={posts} page={page} />
+    </div>
+  </div>
+</Base>

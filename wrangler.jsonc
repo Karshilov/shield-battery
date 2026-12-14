@@ -1,0 +1,18 @@
+// Cloudflare Workers, static assets only (no Worker script).
+// Build with `pnpm build`, then deploy with `pnpm dlx wrangler deploy`
+// or connect the GitHub repo in the dashboard (Workers Builds).
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "shield-battery",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./dist",
+    // `/posts/foo` serves dist/posts/foo.html without a redirect.
+    "html_handling": "drop-trailing-slash",
+    // Serve dist/404.html with status 404 for unknown paths.
+    "not_found_handling": "404-page"
+  }
+  // After the DNS cutover (zone active on Cloudflare, Universal SSL active, old apex
+  // A record deleted), bind the apex here so every deploy keeps it attached:
+  // "routes": [{ "pattern": "shield-battery.com", "custom_domain": true }]
+}

@@ -1,0 +1,48 @@
+---
+import { POSTS_PER_PAGE } from '../site.config.mjs';
+import { formatPublishTime, postHref, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  /** 1-based page index. Omit to list every post without pagination (tag pages). */
+  page?: number;
+}
+
+const { posts, page } = Astro.props;
+const pageCount = Math.ceil(posts.length / POSTS_PER_PAGE);
+const shown = page ? posts.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE) : posts;
+const lastPost = posts.at(-1);
+---
+
+<div class="flex-g-1">
+  {
+    shown.map((post) => (
+      <>
+        <div class="flex" style="padding: 12px 0px">
+          <div class="flex-g-1">
+            <span>
+              <a href={postHref(post)} class="post-title">
+                {post.data.title}
+              </a>
+            </span>
+            <p class="post-meta">Published {formatPublishTime(post.data.date)}</p>
+            <p class="post-desc-label">DESCRIPTION</p>
+            <p class="post-desc" set:html={post.data.description} />
+          </div>
+        </div>
+        {post !== lastPost && <div class="post-divider" />}
+      </>
+    ))
+  }
+  {
+    page && pageCount > 1 && (
+      <div class="flex justify-center items-center" style="margin-bottom: 16px;">
+        {Array.from({ length: pageCount }, (_, i) => (
+          <a class:list={['pagination-button', { active: page === i + 1 }]} href={`/pages/${i + 1}`}>
+            {i + 1}
+          </a>
+        ))}
+      </div>
+    )
+  }
+</div>
