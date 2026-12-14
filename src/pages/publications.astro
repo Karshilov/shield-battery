@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PubList from '../components/PubList.astro';
-import { firstAuthorCount, publications, publicationsByYear } from '../data/publications';
+import { publicationsByYear } from '../data/publications';
 import { scholarUrl } from '../data/profile';
 import { site } from '../site.config.mjs';
 ---
@@ -10,9 +10,7 @@ import { site } from '../site.config.mjs';
   <main class="wrap">
     <p class="cmd">cat publications</p>
     <h1 class="headline"><span class="bar">Publications</span></h1>
-    <p class="summary">
-      {publications.length} papers · {firstAuthorCount} first-author · <a href={scholarUrl}>Google Scholar</a>
-    </p>
+    <p class="summary">Also on <a href={scholarUrl}>Google Scholar</a>.</p>
     {
       publicationsByYear.map(([year, pubs]) => (
         <section>

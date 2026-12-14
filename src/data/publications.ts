@@ -120,8 +120,6 @@ export const publications: Publication[] = [
 
 export const isSelf = (author: string) => author === site.fullName;
 
-export const firstAuthorCount = publications.filter((p) => isSelf(p.authors[0])).length;
-
 /** `[year, papers]` pairs, newest year first. */
 export const publicationsByYear = Object.entries(Object.groupBy(publications, (p) => p.year))
   .map(([year, pubs]) => [Number(year), pubs ?? []] as const)

@@ -3,7 +3,7 @@
 
 import { readFile } from 'node:fs/promises';
 import { getSortedPosts, postHref } from '../lib/posts';
-import { firstAuthorCount, isSelf, publications, publicationsByYear } from '../data/publications';
+import { isSelf, publicationsByYear } from '../data/publications';
 import { bio, externalLinks, focus, links, role, service, type Segment } from '../data/profile';
 import { site } from '../site.config.mjs';
 
@@ -80,7 +80,7 @@ function indexFile(postCount: number): string {
     `  ${dim(focus)}`,
     '',
     `  ${pad(bold('bio'), 15)}${dim('who I am, links')}`,
-    `  ${pad(bold('publications'), 15)}${dim(`${publications.length} papers, ${firstAuthorCount} first-author`)}`,
+    `  ${pad(bold('publications'), 15)}${dim('papers, by year')}`,
     `  ${pad(dirColor('posts/'), 15)}${dim(`${postCount} posts (markdown)`)}`,
     '',
     `  Try ${bold('cat bio')}, ${bold('ls posts')}, ${bold('open publications')},`,
@@ -104,7 +104,7 @@ function bioFile(): string {
 function publicationsFile(): string {
   const indent = ' '.repeat(KEY);
   const out = [
-    `${bold('Publications')}  ${dim(`${publications.length} papers · ${firstAuthorCount} first-author`)}`,
+    bold('Publications'),
     dim(`Rendered: open publications · Scholar: ${links.find((l) => l.label === 'Google Scholar')!.href}`),
   ];
   for (const [year, pubs] of publicationsByYear) {
