@@ -1,16 +1,55 @@
 ---
 import Base from '../layouts/Base.astro';
-import PostList from '../components/PostList.astro';
-import { getSortedPosts } from '../lib/posts';
-import { site } from '../site.config.mjs';
+import Prompt from '../components/Prompt.astro';
+import PubList from '../components/PubList.astro';
+import { publications } from '../data/publications';
+import { bio, links, role, service } from '../data/profile';
+import { assetUrl, site } from '../site.config.mjs';
 
-const posts = await getSortedPosts();
+const selected = publications.filter((p) => p.selected);
+const description = `${site.fullName} is a Ph.D. student at Temple University working on high-performance computing and lossy compression for scientific data.`;
 ---
 
-<Base title={`${site.firstName}'s Blog`} footer="none">
-  <div class="list-page">
-    <div>
-      <PostList posts={posts} page={1} />
-    </div>
-  </div>
+<Base title={site.fullName} description={description}>
+  <main class="wrap">
+    <section class="hero">
+      <img class="hero-photo" src={assetUrl('self-480.jpg')} alt={site.fullName} width="480" height="720" />
+      <div>
+        <h1 class="headline"><span class="bar">{site.fullName}</span></h1>
+        <p class="role">{role}</p>
+        {bio.map((para) => <p>{para.map((s) => (typeof s === 'string' ? s : <a href={s.href}>{s.text}</a>))}</p>)}
+        <ul class="links">
+          {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="bar">Selected Publications</span></h2>
+      <PubList pubs={selected} />
+      <p class="more"><a href="/publications">All {publications.length} publications →</a></p>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="bar">Academic Service</span></h2>
+      <ul class="entries">
+        {
+          service.map((s) => (
+            <li class="entry">
+              <span class="entry-key">{s.role}</span>
+              <ul class="plain">
+                {s.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="term" aria-label="Elsewhere on this site">
+      <p><Prompt /> ls</p>
+      <p class="ls"><a href="/posts">posts/</a><a href="/publications">publications</a></p>
+      <p><Prompt /> <a class="exec" href="/shell">./shell</a> <span class="comment"># boot a real Linux kernel in your browser (~5 MB)</span></p>
+    </section>
+  </main>
 </Base>

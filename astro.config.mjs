@@ -7,9 +7,14 @@ import rehypeHighlight from 'rehype-highlight';
 import remarkAssetUrl from './src/plugins/remark-asset-url.mjs';
 import remarkDisplayMath from './src/plugins/remark-display-math.mjs';
 import { site } from './src/site.config.mjs';
+import { unkernelKernel } from './src/shell/kernel.mjs';
 
 export default defineConfig({
   site: 'https://shield-battery.com',
+  // Writes the gzipped kernel for /shell into the build output.
+  integrations: [unkernelKernel()],
+  // The unkernel SDK chunk (~1.4 MB, ~420 KB gzipped) loads only on /shell, after the visitor opens it.
+  vite: { build: { chunkSizeWarningLimit: 1600 } },
   // Emit `posts/foo.html` rather than `posts/foo/index.html`, so the old
   // extension-less, no-trailing-slash URLs keep working unchanged.
   build: { format: 'file' },

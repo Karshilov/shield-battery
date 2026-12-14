@@ -1,19 +1,13 @@
 ---
-import { site } from '../site.config.mjs';
+import Prompt from './Prompt.astro';
+
+interface Props {
+  cwd?: string;
+}
+
+const { cwd } = Astro.props;
 ---
 
-<header>
-  <nav class="nav-bar">
-    <a href="/" class="nav-avatar" aria-label="Home">
-      <img alt="avatar" src="/assets/avatar.jpg" width="48" height="48" />
-    </a>
-    <div class="header-title">
-      <div><a href="/">{site.firstName}'s Blog</a></div>
-      <span>Trying is 55.5% of the battle.</span>
-    </div>
-    <div class="nav-links">
-      <a href="/publications" class="header-button">Publications</a>
-      <a href="/about" class="header-button">About</a>
-    </div>
-  </nav>
+<header class="topbar wrap">
+  <Prompt cwd={cwd} link /><a href="/shell" class="cursor" title="Open the shell" aria-label="Open the interactive shell"></a>
 </header>

@@ -1,41 +1,48 @@
 /*
-
-Atom One Light by Daniel Gamage
-Original One Light Syntax theme from https://github.com/atom/one-light-syntax
-
-base:    #fafafa
-mono-1:  #383a42
-mono-2:  #686b77
-mono-3:  #a0a1a7
-hue-1:   #0184bb
-hue-2:   #4078f2
-hue-3:   #a626a4
-hue-4:   #50a14f
-hue-5:   #e45649
-hue-5-2: #c91243
-hue-6:   #986801
-hue-6-2: #c18401
-
+  Syntax colors for highlight.js: Atom One Light, and Atom One Dark in dark mode.
+  The code block background comes from `.prose pre`.
 */
 
+:root {
+  --hl-fg: #383a42;
+  --hl-comment: #a0a1a7;
+  --hl-keyword: #a626a4;
+  --hl-name: #e45649;
+  --hl-literal: #0184bb;
+  --hl-string: #50a14f;
+  --hl-number: #986801;
+  --hl-title: #4078f2;
+  --hl-builtin: #c18401;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hl-fg: #abb2bf;
+    --hl-comment: #7f848e;
+    --hl-keyword: #c678dd;
+    --hl-name: #e06c75;
+    --hl-literal: #56b6c2;
+    --hl-string: #98c379;
+    --hl-number: #d19a66;
+    --hl-title: #61aeef;
+    --hl-builtin: #e6c07b;
+  }
+}
+
 .hljs {
-  display: block;
-  overflow-x: auto;
-  padding: 0.5em;
-  color: #383a42;
-  background: #fafafa;
+  color: var(--hl-fg);
 }
 
 .hljs-comment,
 .hljs-quote {
-  color: #a0a1a7;
+  color: var(--hl-comment);
   font-style: italic;
 }
 
 .hljs-doctag,
 .hljs-keyword,
 .hljs-formula {
-  color: #a626a4;
+  color: var(--hl-keyword);
 }
 
 .hljs-section,
@@ -43,24 +50,19 @@ hue-6-2: #c18401
 .hljs-selector-tag,
 .hljs-deletion,
 .hljs-subst {
-  color: #e45649;
+  color: var(--hl-name);
 }
 
 .hljs-literal {
-  color: #0184bb;
+  color: var(--hl-literal);
 }
 
 .hljs-string,
 .hljs-regexp,
 .hljs-addition,
 .hljs-attribute,
-.hljs-meta-string {
-  color: #50a14f;
-}
-
-.hljs-built_in,
-.hljs-class .hljs-title {
-  color: #c18401;
+.hljs-meta .hljs-string {
+  color: var(--hl-string);
 }
 
 .hljs-attr,
@@ -71,7 +73,7 @@ hue-6-2: #c18401
 .hljs-selector-attr,
 .hljs-selector-pseudo,
 .hljs-number {
-  color: #986801;
+  color: var(--hl-number);
 }
 
 .hljs-symbol,
@@ -80,7 +82,13 @@ hue-6-2: #c18401
 .hljs-meta,
 .hljs-selector-id,
 .hljs-title {
-  color: #4078f2;
+  color: var(--hl-title);
+}
+
+.hljs-built_in,
+.hljs-title.class_,
+.hljs-class .hljs-title {
+  color: var(--hl-builtin);
 }
 
 .hljs-emphasis {

@@ -1,36 +1,37 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import '../styles/paper.css';
-import '../styles/variables.css';
-import '../styles/common-style.css';
-import '../styles/components-style.css';
-import '../styles/layout.css';
+import '../styles/site.css';
 
 interface Props {
   title: string;
-  /** `inline` (default) renders the footer after the content; `fixed` pins it to the bottom; `none` omits it. */
-  footer?: 'inline' | 'fixed' | 'none';
-  /** Wrap the page in its own scroll container (the old layout did this on every page except posts). */
-  scroll?: boolean;
+  description?: string;
+  /** Working directory shown in the header prompt. */
+  cwd?: string;
+  lang?: string;
+  /** Wider content column (the shell). Pages without a headline also skip the headline-font preload. */
+  wide?: boolean;
 }
 
-const { title, footer = 'inline', scroll = true } = Astro.props;
+const { title, description, cwd = '~', lang = 'en', wide = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
     <link rel="icon" href="/assets/favicon.ico" />
+    {!wide && <link rel="preload" href="/assets/LibreBaskerville-Bold.ttf" as="font" type="font/ttf" crossorigin />}
   </head>
-  <body>
-    <div class:list={['page-root', { scroll }]}>
-      <Header />
-      <slot />
-      {footer !== 'none' && <Footer fixed={footer === 'fixed'} />}
-    </div>
+  <body class:list={{ wide }}>
+    <Header cwd={cwd} />
+    <slot />
+    <Footer />
   </body>
 </html>

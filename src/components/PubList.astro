@@ -1,0 +1,27 @@
+---
+import { isSelf, type Publication } from '../data/publications';
+
+interface Props {
+  pubs: Publication[];
+}
+
+const { pubs } = Astro.props;
+const kindLabel = { workshop: 'Workshop', poster: 'Poster' } as const;
+// Author/venue lines below stay on one line each: whitespace between expressions would render as stray spaces.
+const venueLine = (p: Publication) => [p.venue, p.kind && kindLabel[p.kind]].filter(Boolean).join(' · ');
+---
+
+<ol class="entries">
+  {
+    pubs.map((p) => (
+      <li class="entry">
+        <span class="entry-key">{p.tag}</span>
+        <div>
+          <p class="pub-title">{p.url ? <a href={p.url}>{p.title}</a> : p.title}</p>
+          <p class="pub-authors">{p.authors.map((a, i) => <>{i > 0 && ', '}{isSelf(a) ? <span class="me">{a}</span> : a}</>)}{p.etAl && ', et al.'}</p>
+          <p class="pub-venue">{venueLine(p)}{p.award && <> · <span class="award">★ {p.award}</span></>}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>

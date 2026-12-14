@@ -27,5 +27,3 @@ export function assetUrl(path, base = site.assetBase) {
   const prefix = base ? base.replace(/\/?$/, '/') : '/';
   return prefix + path.replace(/^\.\//, '');
 }
-
-export const POSTS_PER_PAGE = 7;

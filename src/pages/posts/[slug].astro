@@ -2,8 +2,9 @@
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { formatPublishTime, getSortedPosts } from '../../lib/posts';
+import { formatDate, formatPublishTime, getSortedPosts, postLang } from '../../lib/posts';
 import 'katex/dist/katex.min.css';
+import '../../styles/prose.css';
 import '../../styles/highlight.css';
 
 export const getStaticPaths = (async () => {
@@ -13,41 +14,35 @@ export const getStaticPaths = (async () => {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
+const minDepth = Math.min(...headings.map((h) => h.depth));
 ---
 
-<Base title={post.data.title} scroll={false}>
-  <div class="content-page">
+<Base title={post.data.title} description={post.data.description} cwd="~/posts" lang={postLang(post)}>
+  <main class="post-layout">
+    <header class="post-head">
+      <p class="cmd">cat {post.id}.md</p>
+      <h1 class="headline"><span class="bar">{post.data.title}</span></h1>
+      <p class="post-meta">
+        <time datetime={formatDate(post.data.date)} title={formatPublishTime(post.data.date)}>{formatDate(post.data.date)}</time>
+        {post.data.tags.map((tag) => <a href={`/tags/${tag}`}>#{tag}</a>)}
+      </p>
+    </header>
     {
       headings.length > 0 && (
-        <div class="toc-column">
-          <ul class="toc">
+        <nav class="toc" aria-label="Contents">
+          <p class="toc-label">Contents</p>
+          <ol>
             {headings.map((h) => (
-              <li class="toc-item" style={`padding-left: ${12 * h.depth}px;`}>
-                <a href={`#${h.slug}`} style="color: var(--text-color);">
-                  {h.text}
-                </a>
+              <li style={`--depth: ${h.depth - minDepth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
               </li>
             ))}
-          </ul>
-        </div>
+          </ol>
+        </nav>
       )
     }
-    <div class="flex-g-1 page-container">
-      <div><span class="post-title">{post.data.title}</span></div>
-      <div class="flex" style="margin-top: 20px;">
-        {
-          post.data.tags.map((tag) => (
-            <div class="tag-item">
-              <a href={`/tags/${tag}`}>#{tag}</a>
-            </div>
-          ))
-        }
-      </div>
-      <p class="post-date">Published {formatPublishTime(post.data.date)}</p>
-      <div class="md-container">
-        <Content />
-      </div>
-    </div>
-    <div class="post-spacer"></div>
-  </div>
+    <article class="prose">
+      <Content />
+    </article>
+  </main>
 </Base>

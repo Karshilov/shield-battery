@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import { kernelUrl, unkernelVersion } from '../shell/kernel.mjs';
+import { site } from '../site.config.mjs';
+import '../styles/shell.css';
+
+// In production the page boots the gzipped kernel written by the unkernel-kernel integration;
+// in `astro dev` the SDK's default (the package's own unkernel.wasm, served by Vite).
+const kernel = import.meta.env.PROD ? kernelUrl : '';
+const commit = unkernelVersion.split('-').at(-1);
+---
+
+<Base
+  title={`shell · ${site.fullName}`}
+  description="A real Linux kernel, compiled to WebAssembly, running in your browser."
+  wide
+>
+  <main class="wrap">
+    <div class="shell" data-shell data-state="loading" data-kernel={kernel} data-version={unkernelVersion}>
+      <div class="shell-static" aria-live="polite">
+        <p data-show="loading">loading shell runtime<span class="shell-cursor"></span></p>
+        <p data-show="loading" class="shell-slow">
+          Taking a while? The plain pages: <a href="/">~</a> · <a href="/posts">posts/</a> ·
+          <a href="/publications">publications</a>
+        </p>
+        <p data-show="unsupported">
+          This browser can't run the shell: it needs WebAssembly JSPI (Chrome/Edge 137+, Firefox 153+, Safari 27+).
+        </p>
+        <p data-show="error">The shell failed to load. Reload to try again.</p>
+        <noscript>
+          <style is:inline>[data-show~='loading'] { display: none !important; }</style>
+          <p>The shell needs JavaScript; the rest of this site doesn't.</p>
+          <p>Plain pages: <a href="/">~</a> · <a href="/posts">posts/</a> · <a href="/publications">publications</a></p>
+        </noscript>
+        <p data-show="unsupported error">
+          Everything is also on plain pages: <a href="/">~</a> · <a href="/posts">posts/</a> ·
+          <a href="/publications">publications</a>
+        </p>
+      </div>
+      <div class="shell-term"></div>
+      <div class="viewer" hidden>
+        <div class="viewer-bar">
+          <span class="viewer-title"></span>
+          <button type="button" class="viewer-close">close <kbd>Esc</kbd></button>
+        </div>
+        <iframe title="Page"></iframe>
+      </div>
+    </div>
+    <p class="shell-note">
+      A real Linux kernel compiled to WebAssembly (<a href="https://github.com/pithings/unkernel">unkernel</a>, GPL-2.0;
+      <a href={`https://github.com/pithings/unkernel/tree/${commit}`}>source for this build</a>), running entirely in
+      your tab, with no network. About 5 MB on the first visit. Plain pages: <a href="/">~</a> ·
+      <a href="/posts">posts/</a> · <a href="/publications">publications</a>
+    </p>
+  </main>
+</Base>
+
+<script>
+  // The only script on the site. It checks for JSPI before downloading anything heavy, then loads
+  // the terminal and the kernel SDK as a separate chunk.
+  const root = document.querySelector<HTMLElement>('[data-shell]')!;
+  const wasm = (globalThis as { WebAssembly?: Record<string, unknown> }).WebAssembly;
+  if (!wasm || typeof wasm.promising !== 'function' || typeof wasm.Suspending !== 'function') {
+    root.dataset.state = 'unsupported';
+  } else {
+    import('../shell/client')
+      .then((m) => m.boot(root))
+      .catch((err) => {
+        console.error(err);
+        root.dataset.state = 'error';
+      });
+  }
+</script>

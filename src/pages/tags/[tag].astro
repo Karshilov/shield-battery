@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 import { getSortedPosts } from '../../lib/posts';
+import { site } from '../../site.config.mjs';
 
 export const getStaticPaths = (async () => {
   const posts = await getSortedPosts();
@@ -16,10 +17,10 @@ export const getStaticPaths = (async () => {
 const { tag, posts } = Astro.props;
 ---
 
-<Base title={`Tag: ${tag}`} footer="none">
-  <div class="list-page">
-    <div>
-      <PostList posts={posts} />
-    </div>
-  </div>
+<Base title={`#${tag} · ${site.fullName}`} cwd="~/posts">
+  <main class="wrap">
+    <p class="cmd">grep -l '#{tag}' *.md</p>
+    <h1 class="visually-hidden">Posts tagged #{tag}</h1>
+    <PostList posts={posts} />
+  </main>
 </Base>

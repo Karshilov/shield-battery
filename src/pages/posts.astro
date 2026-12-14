@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getSortedPosts } from '../lib/posts';
+import { site } from '../site.config.mjs';
+
+const posts = await getSortedPosts();
+---
+
+<Base title={`Posts · ${site.fullName}`} cwd="~/posts">
+  <main class="wrap">
+    <p class="cmd">ls -t</p>
+    <h1 class="visually-hidden">Posts</h1>
+    <PostList posts={posts} />
+  </main>
+</Base>

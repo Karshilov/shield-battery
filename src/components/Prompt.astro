@@ -1,0 +1,21 @@
+---
+/**
+ * Shell prompt, `youyuan.liu@shield-battery:~/posts$`.
+ * With `link`, `user@host` and each path segment link to the matching page.
+ * Markup is kept on one line on purpose: any whitespace would show up inside the prompt.
+ */
+interface Props {
+  /** e.g. `~` or `~/posts` */
+  cwd?: string;
+  link?: boolean;
+}
+
+const { cwd = '~', link = false } = Astro.props;
+const segments = cwd.split('/').map((name, i, all) => ({
+  name,
+  href: i === 0 ? '/' : '/' + all.slice(1, i + 1).join('/'),
+}));
+const Tag = link ? 'a' : 'span';
+---
+
+<span class="ps1"><Tag class="ps1-user" href={link ? '/' : undefined}>youyuan.liu<span class="ps1-host">@shield-battery</span></Tag>:<span class="ps1-path">{segments.map((s, i) => <>{i > 0 && '/'}<Tag href={link ? s.href : undefined}>{s.name}</Tag></>)}</span>$</span>

@@ -1,0 +1,4 @@
+# Static redirects, applied by Cloudflare Workers static assets.
+# The bio moved to the homepage; the paginated post list became /posts.
+/about    /       301
+/pages/*  /posts  301

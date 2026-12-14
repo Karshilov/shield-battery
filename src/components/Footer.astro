@@ -1,14 +1,10 @@
 ---
 import { site } from '../site.config.mjs';
 
-interface Props {
-  fixed?: boolean;
-}
-
-const { fixed = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
-<footer class:list={['flex items-center justify-center site-footer', { fixed }]}>
-  Copyright © 2023–{year} {site.fullName}. All rights reserved.
+<footer class="site-footer wrap">
+  <p class="comment"># Trying is 55.5% of the battle.</p>
+  <p>Copyright © 2023–{year} {site.fullName}. All rights reserved.</p>
 </footer>

@@ -1,8 +1,8 @@
 # My blog
 
-This is a blog written for fun. It started as ejs + fastify, a product of me passing the time in the evenings after submitting my resignation; it is now a static [Astro](https://astro.build) site.
+This is a blog written for fun. It started as ejs + fastify, a product of me passing the time in the evenings after submitting my resignation; it is now a static [Astro](https://astro.build) site and personal homepage.
 
-BTW, this site is still JS-free :).
+BTW, this site is still JS-free :) except `/shell`, which you have to ask for.
 
 ## Usage
 
@@ -21,6 +21,20 @@ Optional settings (`FULL_NAME`, `FIRST_NAME`, `CF_DOMAIN`) go in `.env`; see `.e
 ## Layout
 
 - `src/posts/*.md` — posts; the file name is the URL slug (`/posts/<file name>`)
-- `src/pages/` — routes: `/`, `/pages/N`, `/tags/X`, `/posts/X`, `/about`, `/publications`, 404
-- `src/styles/` — CSS; `public/assets/` — fonts, avatar, favicon
+- `src/pages/` — routes: `/` (homepage: bio, selected publications, service), `/posts`, `/posts/X`, `/tags/X`, `/publications`, `/shell`, 404
+- `src/data/` — bio, links, academic service, publications (`selected: true` puts a paper on the homepage)
+- `src/styles/` — CSS; `public/assets/` — headline font, favicon
+- `public/_redirects` — old URLs (`/about`, `/pages/N`); `public/_headers` — caching and frame/CORP headers
 - `wrangler.jsonc` — Cloudflare Workers static-assets deployment
+
+## The shell (`/shell`)
+
+A real Linux kernel ([unkernel](https://github.com/pithings/unkernel), Linux compiled to WebAssembly) boots in the visitor's tab, with a busybox shell as `youyuan.liu@shield-battery`. The only page with JavaScript; nothing loads until someone opens it.
+
+- `src/shell/home.ts` — builds `/home/youyuan.liu` (index, bio, publications, posts/*.md, .shrc) from the same data as the pages; served as `/shell/home.json`
+- `src/shell/client.ts` — terminal (xterm.js), boot animation, the `open` host command (renders a file as its page in an overlay)
+- `src/shell/kernel.mjs` — build step that writes the gzipped kernel to `/shell/unkernel-<version>.wasm.gz` (~5 MB)
+
+Security: the guest has no network (no `net`, no Wisp proxy) and no persistent disk; its only host command, `open`, renders this site's pages or the profile's own links; nothing runs from the URL. Compute happens in the visitor's browser, never on the server.
+
+`unkernel` changes ABI often: it is pinned to an exact version. Upgrade deliberately and re-test `/shell`.
