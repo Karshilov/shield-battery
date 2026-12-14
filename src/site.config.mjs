@@ -14,9 +14,11 @@ export const site = {
   firstName: env.FIRST_NAME || 'Youyuan',
   /**
    * Base URL for images referenced by relative path (e.g. `![](foo.jpg)` in posts).
-   * Default: the CloudFront distribution in front of the S3 bucket the old site used.
+   * Default: the `shield-battery-assets` R2 bucket, served on its custom domain.
+   * Upload new images with:
+   *   wrangler r2 object put shield-battery-assets/<name> --file <path> --remote
    */
-  assetBase: env.CF_DOMAIN ?? 'https://d3mlyq3uvnpo4w.cloudfront.net/',
+  assetBase: env.CF_DOMAIN ?? 'https://static.shield-battery.com/',
 };
 
 /** Resolve a relative asset path against `site.assetBase`; absolute URLs pass through. */

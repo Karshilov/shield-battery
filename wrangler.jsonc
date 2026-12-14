@@ -14,5 +14,9 @@
   },
   // The apex is a Workers Custom Domain (Cloudflare manages its DNS record and cert).
   // Kept here so every deploy keeps it attached.
-  "routes": [{ "pattern": "shield-battery.com", "custom_domain": true }]
+  "routes": [{ "pattern": "shield-battery.com", "custom_domain": true }],
+  // Serve only on the custom domain: no *.workers.dev URL, no per-version preview URLs
+  // (avoids a duplicate copy of the site getting indexed).
+  "workers_dev": false,
+  "preview_urls": false
 }
