@@ -40,21 +40,17 @@ const commit = unkernelVersion.split('-').at(-1);
       </div>
       <div class="shell-term"></div>
       <p class="shell-hint" aria-hidden="true"><span class="hint-fine">click</span><span class="hint-coarse">tap</span> here to type</p>
-      <div class="viewer" hidden>
-        <div class="viewer-bar">
-          <span class="viewer-title"></span>
-          <button type="button" class="viewer-close">close <kbd>Esc</kbd></button>
-        </div>
-        <iframe title="Page"></iframe>
-      </div>
     </div>
     <p class="shell-note">
-      A real Linux kernel compiled to WebAssembly (<a href="https://github.com/pithings/unkernel">unkernel</a>, GPL-2.0;
-      <a href={`https://github.com/pithings/unkernel/tree/${commit}`}>source for this build</a>), running entirely in
-      your tab, with no network. About 5 MB on the first visit. Plain pages: <a href="/">~</a> ·
+      A real Linux kernel compiled to WebAssembly (<a href="https://github.com/pithings/unkernel" target="_blank" rel="noopener">unkernel</a>,
+      GPL-2.0; <a href={`https://github.com/pithings/unkernel/tree/${commit}`} target="_blank" rel="noopener">source for this build</a>),
+      running entirely in your tab, with no network. About 5 MB on the first visit. Plain pages: <a href="/">~</a> ·
       <a href="/posts">posts/</a> · <a href="/publications">publications</a>
     </p>
   </main>
+  {/* `open` and the site's links show pages here, in place of the rest of the body (see client.ts). */}
+  <div class="page-view"></div>
+  <button type="button" class="shell-back">← back to the shell <kbd>Esc</kbd></button>
 </Base>
 
 <script>

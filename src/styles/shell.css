@@ -1,4 +1,4 @@
-/* The /shell page: terminal frame, pre-JS boot screen, and the page viewer overlay. */
+/* The /shell page: terminal frame, pre-JS boot screen, and the pages it shows in place. */
 
 .shell {
   position: relative;
@@ -127,53 +127,51 @@
   scrollbar-color: var(--faint) transparent;
 }
 
-/* ---- page viewer (`open`) ------------------------------------------------------------------ */
+/* ---- pages shown in place of the shell (`open`, links) ------------------------------------- */
 
-.viewer {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  padding: 2rem max(1rem, calc((100vw - 64rem) / 2)) 0;
-  background: color-mix(in srgb, var(--fg) 35%, transparent);
-  cursor: default;
-  opacity: 0;
-  transition: opacity 0.2s ease-out;
-}
-
-/* `display: flex` above beats the UA's [hidden] rule: without this the closed viewer is an
-   invisible full-page layer that swallows every click on the page. */
-.viewer[hidden] {
+/* The shown page's header, main and footer replace the shell page's own; `contents` keeps them
+   direct flex items of the body, as on the real page. */
+.page-view,
+.shell-back {
   display: none;
 }
 
-.viewer.open {
-  opacity: 1;
+body[data-view='page'] > * {
+  display: none;
 }
 
-.viewer-bar {
+body[data-view='page'] > .page-view {
+  display: contents;
+}
+
+body[data-view='page'] > .shell-back {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.6rem 1rem;
-  border-radius: 8px 8px 0 0;
-  background: var(--panel);
-  font: 0.8125rem/1.5 var(--mono);
-  color: var(--muted);
-  transform: translateY(1.5rem);
-  transition: transform 0.25s ease-out;
 }
 
-.viewer-close {
-  font: inherit;
-  color: var(--fg);
-  background: none;
+.shell-back {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 10;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.45rem 0.8rem;
   border: 0;
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--fg);
+  font: 0.8125rem/1.5 var(--mono);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--fg) 18%, transparent);
   cursor: pointer;
 }
 
-.viewer-close kbd {
+.shell-back:hover {
+  box-shadow:
+    inset 0 -0.35em 0 var(--bar),
+    0 1px 4px color-mix(in srgb, var(--fg) 18%, transparent);
+}
+
+.shell-back kbd {
   font: inherit;
   padding: 0 0.35em;
   border: 1px solid var(--rule);
@@ -181,31 +179,15 @@
   color: var(--muted);
 }
 
-.viewer iframe {
-  flex: 1;
-  width: 100%;
-  border: 0;
-  background: var(--bg);
-  transform: translateY(1.5rem);
-  transition: transform 0.25s ease-out;
-  visibility: hidden;
-}
-
-.viewer.open .viewer-bar,
-.viewer.open iframe {
-  transform: none;
-}
-
-.viewer.loaded iframe {
-  visibility: visible;
+@media not (pointer: fine) {
+  .shell-back kbd {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .shell,
-  .shell-hint,
-  .viewer,
-  .viewer-bar,
-  .viewer iframe {
+  .shell-hint {
     transition: none;
   }
 }
@@ -217,9 +199,5 @@
 
   .shell-term {
     inset: 0.5rem 0.25rem 0.5rem 0.5rem;
-  }
-
-  .viewer {
-    padding: 0.75rem 0 0;
   }
 }

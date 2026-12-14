@@ -141,8 +141,9 @@ A real Linux kernel (unkernel) running in your browser, with no network.
 Home is ~ (/home/${USER}); nothing you change here outlives the tab.
 
   ls, cd, cat, grep, ...       the usual busybox tools
-  open <file|dir>              render it as a page: open posts/<file>.md,
+  open <file|dir>              show it as a page: open posts/<file>.md,
                                open publications, open posts, open bio
+                               (Esc or Back returns here, session intact)
   cat index                    the welcome screen again
   exit                         end this session (a new one starts)
 EOF

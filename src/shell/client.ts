@@ -149,56 +149,167 @@ function relativeToHome(arg: string, cwd: string, home: string): string | null {
   return abs.startsWith(home + '/') ? abs.slice(home.length + 1) : null;
 }
 
-/** Shows one of the site's pages over the terminal, in a same-origin iframe without header and footer. */
-class Viewer {
-  #el: HTMLElement;
-  #frame: HTMLIFrameElement;
-  #title: HTMLElement;
-  #close: HTMLButtonElement;
+/** History entry of a page shown in place; the shell's own entry is `{ shell: true }`. */
+interface PageState {
+  page: string;
+  /** Page entries between this one and the shell's entry, so "back to the shell" is one history.go(). */
+  depth: number;
+}
 
-  constructor(root: HTMLElement, private onClose: () => void) {
-    this.#el = root.querySelector('.viewer')!;
-    this.#frame = this.#el.querySelector('iframe')!;
-    this.#title = this.#el.querySelector('.viewer-title')!;
-    this.#close = this.#el.querySelector('.viewer-close')!;
-    this.#close.addEventListener('click', () => this.close());
-    document.addEventListener('keydown', (e) => e.key === 'Escape' && this.close());
-    this.#frame.addEventListener('load', () => {
-      const doc = this.#frame.contentDocument;
-      if (!doc || doc.location.href === 'about:blank') return;
-      doc.documentElement.classList.add('embedded');
-      doc.addEventListener('keydown', (e) => e.key === 'Escape' && this.close());
-      this.#el.classList.add('loaded');
+/**
+ * Shows the site's pages in place of the terminal, as full pages: fetched (same origin), swapped
+ * into this document, with the page's real URL in a history entry. The kernel keeps running
+ * underneath, so Back, Esc or the "back to the shell" button return to the session as it was
+ * (cwd, history, screen). Same-origin links on a shown page are shown the same way; external links
+ * open in a new tab. A page that can't be shown here is navigated to normally.
+ */
+class Pages {
+  #view: HTMLElement;
+  #shellPath = location.pathname;
+  #shellClass = document.body.className;
+  #shellTitle = document.title;
+  #shellLang = document.documentElement.lang;
+  /** Path shown, or null for the shell. */
+  #current: string | null = null;
+  #docs = new Map<string, Document>();
+  #scroll = new Map<string | null, number>();
+  #inlineStyles = new Set([...document.querySelectorAll('head style')].map((s) => s.textContent));
+  #token = 0;
+
+  constructor(private onShell: () => void) {
+    this.#view = document.querySelector('.page-view')!;
+    history.scrollRestoration = 'manual';
+    history.replaceState({ shell: true }, '');
+    addEventListener('popstate', () => {
+      const state = history.state as Partial<PageState> | null;
+      if (state?.page) void this.#show(state.page, false);
+      else if (location.pathname === this.#shellPath) void this.#showShell();
+    });
+    document.querySelector('.shell-back')!.addEventListener('click', () => this.back());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.#current !== null) this.back();
+    });
+    document.addEventListener('click', (e) => this.#onClick(e));
+  }
+
+  /** Show `path` (a page of this site) in place of the terminal. */
+  open(path: string) {
+    void this.#show(path, true);
+  }
+
+  /** Back to the terminal, dropping the page entries in between. */
+  back() {
+    const depth = (history.state as Partial<PageState> | null)?.depth;
+    if (depth) history.go(-depth);
+    else void this.#showShell();
+  }
+
+  #onClick(e: MouseEvent) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element).closest('a');
+    if (!a || a.target || a.hasAttribute('download') || !/^https?:$/.test(a.protocol)) return;
+    if (a.origin !== location.origin) return;
+    e.preventDefault();
+    if (a.pathname === this.#shellPath) return this.back();
+    if (a.pathname === location.pathname && a.hash) {
+      // In-page anchor (a post's table of contents): scroll without a new history entry.
+      document.getElementById(decodeURIComponent(a.hash.slice(1)))?.scrollIntoView();
+      history.replaceState(history.state, '', a.hash);
+      return;
+    }
+    this.open(a.pathname + a.search + a.hash);
+  }
+
+  async #show(path: string, push: boolean) {
+    const token = ++this.#token;
+    const [pathname, hash = ''] = path.split('#');
+    let doc: Document;
+    try {
+      doc = await this.#load(pathname);
+      await this.#adoptStyles(doc);
+    } catch {
+      location.assign(path);
+      return;
+    }
+    if (token !== this.#token) return;
+    if (push) {
+      const depth = ((history.state as Partial<PageState> | null)?.depth ?? 0) + 1;
+      history.pushState({ page: path, depth } satisfies PageState, '', path);
+    }
+    await this.#swap(() => {
+      const body = document.importNode(doc.body, true);
+      body.querySelectorAll('script').forEach((s) => s.remove());
+      for (const a of body.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+        if (/^https?:$/.test(a.protocol) && a.origin !== location.origin) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
+      }
+      this.#view.replaceChildren(...body.childNodes);
+      document.body.className = doc.body.className;
+      document.body.dataset.view = 'page';
+      document.title = doc.title;
+      document.documentElement.lang = doc.documentElement.lang || 'en';
+      this.#current = path;
+      const target = hash && document.getElementById(decodeURIComponent(hash));
+      if (target) target.scrollIntoView();
+      else scrollTo(0, push ? 0 : (this.#scroll.get(path) ?? 0));
     });
   }
 
-  get isOpen() {
-    return !this.#el.hidden;
+  async #showShell() {
+    if (this.#current === null) return;
+    ++this.#token;
+    await this.#swap(() => {
+      this.#view.replaceChildren();
+      document.body.className = this.#shellClass;
+      delete document.body.dataset.view;
+      document.title = this.#shellTitle;
+      document.documentElement.lang = this.#shellLang;
+      this.#current = null;
+      scrollTo(0, this.#scroll.get(null) ?? 0);
+    });
+    this.onShell();
   }
 
-  show(url: string, label: string) {
-    this.#title.textContent = label;
-    this.#el.classList.remove('loaded');
-    this.#frame.src = url;
-    this.#el.hidden = false;
-    // Lay it out once while still transparent, so adding `open` animates in from display: none.
-    void this.#el.offsetWidth;
-    this.#el.classList.add('open');
-    this.#close.focus();
+  async #load(pathname: string): Promise<Document> {
+    const cached = this.#docs.get(pathname);
+    if (cached) return cached;
+    const res = await fetch(pathname, { headers: { accept: 'text/html' } });
+    if (!res.headers.get('content-type')?.startsWith('text/html')) throw new Error(`${pathname}: not a page`);
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+    if (res.ok) this.#docs.set(pathname, doc);
+    return doc;
   }
 
-  close() {
-    if (!this.isOpen) return;
-    this.#el.classList.remove('open');
-    setTimeout(() => {
-      this.#el.hidden = true;
-      this.#frame.src = 'about:blank';
-    }, reducedMotion ? 0 : 200);
-    this.onClose();
+  /** Adds the page's stylesheets this document doesn't have yet, and waits (briefly) for them. */
+  async #adoptStyles(doc: Document) {
+    const loads: Promise<unknown>[] = [];
+    for (const el of doc.head.querySelectorAll('link[rel="stylesheet"], style')) {
+      if (el instanceof HTMLLinkElement) {
+        if (document.head.querySelector(`link[rel="stylesheet"][href="${CSS.escape(el.getAttribute('href') ?? '')}"]`)) continue;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = el.getAttribute('href') ?? '';
+        loads.push(new Promise<void>((resolve) => (link.onload = link.onerror = () => resolve())));
+        document.head.append(link);
+      } else if (!this.#inlineStyles.has(el.textContent)) {
+        this.#inlineStyles.add(el.textContent);
+        document.head.append(document.importNode(el, true));
+      }
+    }
+    await Promise.race([Promise.all(loads), new Promise((resolve) => setTimeout(resolve, 3000))]);
+  }
+
+  /** Runs a view swap, cross-faded where supported, after noting where the old view was scrolled. */
+  async #swap(update: () => void) {
+    this.#scroll.set(this.#current, scrollY);
+    if (reducedMotion || !('startViewTransition' in document)) return update();
+    await document.startViewTransition(update).updateCallbackDone;
   }
 }
 
-function openCommand(home: HomeData, viewer: Viewer) {
+function openCommand(home: HomeData, pages: Pages) {
   return (c: HostCommandContext): string => {
     if (c.args.length > 1) throw new Error('usage: open <file|dir>');
     const arg = c.args[0] ?? '.';
@@ -213,7 +324,7 @@ function openCommand(home: HomeData, viewer: Viewer) {
     if (rel === null || !Object.hasOwn(home.routes, rel)) {
       throw new Error(`${arg}: nothing to render (try: open publications, open posts/<file>.md)`);
     }
-    viewer.show(home.routes[rel], rel ? `~/${rel}` : '~');
+    pages.open(home.routes[rel]);
     return '';
   };
 }
@@ -248,11 +359,10 @@ export async function boot(root: HTMLElement) {
   term.textarea?.setAttribute('writingsuggestions', 'false');
   term.textarea?.setAttribute('autocomplete', 'off');
   // The terminal sits inset in the panel: a click anywhere on it (padding included) should focus it.
-  root.addEventListener('click', (e) => {
-    if (!(e.target as Element).closest('.viewer')) term.focus();
-  });
+  root.addEventListener('click', () => term.focus());
   fit.fit();
-  new ResizeObserver(() => fit.fit()).observe(mount);
+  // Not while a page is shown instead (display: none): a zero-size fit would reflow the screen.
+  new ResizeObserver(() => mount.clientWidth && fit.fit()).observe(mount);
   darkScheme.addEventListener('change', () => (term.options.theme = theme()));
   term.focus();
 
@@ -279,7 +389,7 @@ export async function boot(root: HTMLElement) {
     home = (await (await fetch('/shell/home.json')).json()) as HomeData;
     status.done(home.home);
 
-    const viewer = new Viewer(root, () => term.focus());
+    const pages = new Pages(() => term.focus());
     const barWidth = Math.max(10, Math.min(28, term.cols - 40));
     let downloading = false;
     let downloaded = false;
@@ -299,7 +409,7 @@ export async function boot(root: HTMLElement) {
       memoryMiB: 256,
       consoleSize: { cols: term.cols, rows: term.rows },
       mounts: { [home.home]: { fs: new MemoryFs(home.tree as FsTree) } },
-      commands: { open: openCommand(home, viewer) },
+      commands: { open: openCommand(home, pages) },
       onOutput: (bytes) => router.write(bytes),
       log: (msg) => console.debug(msg),
       // The kernel compiles while it downloads ('compile' can come before the first 'download'),

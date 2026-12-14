@@ -108,16 +108,6 @@ body.wide {
   --measure: 60rem;
 }
 
-/* A page shown inside the shell's viewer (the shell adds the class): content only. */
-.embedded .topbar,
-.embedded .site-footer {
-  display: none;
-}
-
-.embedded body {
-  padding-top: 2rem;
-}
-
 .visually-hidden {
   position: absolute;
   width: 1px;
