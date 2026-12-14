@@ -199,6 +199,11 @@ body.wide {
   }
 }
 
+/* The command after the header prompt on pages that are its output (`./shell`). */
+.topbar-cmd {
+  color: var(--muted);
+}
+
 /* `$ command` line above a page title. */
 .cmd {
   font: 0.875rem/1.5 var(--mono);

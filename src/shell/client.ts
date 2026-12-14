@@ -181,7 +181,9 @@ class Viewer {
     this.#el.classList.remove('loaded');
     this.#frame.src = url;
     this.#el.hidden = false;
-    requestAnimationFrame(() => this.#el.classList.add('open'));
+    // Lay it out once while still transparent, so adding `open` animates in from display: none.
+    void this.#el.offsetWidth;
+    this.#el.classList.add('open');
     this.#close.focus();
   }
 
@@ -241,6 +243,14 @@ export async function boot(root: HTMLElement) {
   term.loadAddon(fit);
   root.dataset.state = 'ready';
   term.open(mount);
+  // xterm's hidden input textarea follows the cursor, so browser writing aids anchored to the
+  // focused field (Edge's inline Compose badge, text prediction, autofill) land on the cursor.
+  term.textarea?.setAttribute('writingsuggestions', 'false');
+  term.textarea?.setAttribute('autocomplete', 'off');
+  // The terminal sits inset in the panel: a click anywhere on it (padding included) should focus it.
+  root.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('.viewer')) term.focus();
+  });
   fit.fit();
   new ResizeObserver(() => fit.fit()).observe(mount);
   darkScheme.addEventListener('change', () => (term.options.theme = theme()));
@@ -341,6 +351,7 @@ export async function boot(root: HTMLElement) {
   let alive = true;
   vm.exited.then((r) => {
     alive = false;
+    delete root.dataset.live;
     term.write(`\r\n${red(`[kernel exited: ${r.kind ?? ''} ${r.code ?? ''}]`)} reload the page to boot again\r\n`);
   });
 
@@ -364,6 +375,8 @@ export async function boot(root: HTMLElement) {
   status.line('login', `${user}@${host}`);
   if (!reducedMotion) await new Promise((r) => setTimeout(r, 450));
   term.reset();
+  // Keys reach a shell from here on: shell.css shows the focus ring / "click here to type" hint.
+  if (alive) root.dataset.live = '';
 
   // ---- the visitor's session --------------------------------------------------------------
   let pty: Pty | null = null;

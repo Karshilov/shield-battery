@@ -3,11 +3,13 @@ import Prompt from './Prompt.astro';
 
 interface Props {
   cwd?: string;
+  /** The command that produced this page (`./shell`). It replaces the cursor so the bar doesn't look typeable. */
+  command?: string;
 }
 
-const { cwd } = Astro.props;
+const { cwd, command } = Astro.props;
 ---
 
 <header class="topbar wrap">
-  <Prompt cwd={cwd} link /><a href="/shell" class="cursor" title="Open the shell" aria-label="Open the interactive shell"></a>
+  {command ? <><Prompt cwd={cwd} link /> <span class="topbar-cmd">{command}</span></> : <><Prompt cwd={cwd} link /><a href="/shell" class="cursor" title="Open the shell" aria-label="Open the interactive shell"></a></>}
 </header>

@@ -13,6 +13,7 @@ const commit = unkernelVersion.split('-').at(-1);
 <Base
   title={`shell · ${site.fullName}`}
   description="A real Linux kernel, compiled to WebAssembly, running in your browser."
+  command="./shell"
   wide
 >
   <main class="wrap">
@@ -38,6 +39,7 @@ const commit = unkernelVersion.split('-').at(-1);
         </p>
       </div>
       <div class="shell-term"></div>
+      <p class="shell-hint" aria-hidden="true"><span class="hint-fine">click</span><span class="hint-coarse">tap</span> here to type</p>
       <div class="viewer" hidden>
         <div class="viewer-bar">
           <span class="viewer-title"></span>

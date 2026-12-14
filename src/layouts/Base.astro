@@ -8,12 +8,14 @@ interface Props {
   description?: string;
   /** Working directory shown in the header prompt. */
   cwd?: string;
+  /** Shown after the header prompt as the command that produced the page, instead of the blinking cursor. */
+  command?: string;
   lang?: string;
   /** Wider content column (the shell). Pages without a headline also skip the headline-font preload. */
   wide?: boolean;
 }
 
-const { title, description, cwd = '~', lang = 'en', wide = false } = Astro.props;
+const { title, description, cwd = '~', command, lang = 'en', wide = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -30,7 +32,7 @@ const { title, description, cwd = '~', lang = 'en', wide = false } = Astro.props
     {!wide && <link rel="preload" href="/assets/LibreBaskerville-Bold.ttf" as="font" type="font/ttf" crossorigin />}
   </head>
   <body class:list={{ wide }}>
-    <Header cwd={cwd} />
+    <Header cwd={cwd} command={command} />
     <slot />
     <Footer />
   </body>
