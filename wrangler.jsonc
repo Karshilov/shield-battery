@@ -11,8 +11,8 @@
     "html_handling": "drop-trailing-slash",
     // Serve dist/404.html with status 404 for unknown paths.
     "not_found_handling": "404-page"
-  }
-  // After the DNS cutover (zone active on Cloudflare, Universal SSL active, old apex
-  // A record deleted), bind the apex here so every deploy keeps it attached:
-  // "routes": [{ "pattern": "shield-battery.com", "custom_domain": true }]
+  },
+  // The apex is a Workers Custom Domain (Cloudflare manages its DNS record and cert).
+  // Kept here so every deploy keeps it attached.
+  "routes": [{ "pattern": "shield-battery.com", "custom_domain": true }]
 }
